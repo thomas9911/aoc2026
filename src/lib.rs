@@ -1,3 +1,4 @@
+use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
 pub enum MaxOrMin {
@@ -14,13 +15,14 @@ pub fn day01(max_or_min: MaxOrMin) -> u64 {
     }
 
     let mut collection: Vec<_> = counter.into_iter().collect();
-    collection.sort_by_key(|(_, x)| *x);
+
+    match max_or_min {
+        MaxOrMin::Max => collection.sort_by_key(|(_, x)| Reverse(*x)),
+        MaxOrMin::Min => collection.sort_by_key(|(_, x)| *x),
+    }
+
     let mut score = 1;
-    let iter: Box<dyn Iterator<Item = &(u64, u64)>> = match max_or_min {
-        MaxOrMin::Max => Box::new(collection.iter().rev()),
-        MaxOrMin::Min => Box::new(collection.iter()),
-    };
-    for (id, _) in iter.take(3) {
+    for (id, _) in collection.iter().take(3) {
         score *= id;
     }
 
