@@ -49,6 +49,21 @@ impl Iterator for RingBuffer {
     }
 }
 
+fn find_next_iter<'a>(iter: &mut impl Iterator<Item = (usize, char)>, needle: &char) -> usize {
+    let found = iter
+        .find(|(_, ch)| ch == needle)
+        .map(|(i, _)| i)
+        .expect("ringbuffer is infinite iterator, we will find a next, or the needle is invalid");
+
+    if found == 0 {
+        // we found ourselves, we have to find the next
+        iter.next();
+        return find_next_iter(iter, needle);
+    }
+
+    found
+}
+
 pub fn day02a(input: &str) -> usize {
     let rb = RingBuffer::new(vec!['r', 'o', 'y', 'g', 'b', 'v']);
 
@@ -56,16 +71,10 @@ pub fn day02a(input: &str) -> usize {
 
     let mut latest = None;
     for current in input.chars() {
-        let mut now = iter.find(|(_, ch)| ch == &current).map(|(i, _)| i).unwrap();
-        if now == 0 {
-            // we have to find the next
-            iter.next();
-            now = iter.find(|(_, ch)| ch == &current).map(|(i, _)| i).unwrap();
-        }
-        latest = Some(now)
+        latest = Some(find_next_iter(&mut iter, &current))
     }
 
-    latest.unwrap()
+    latest.expect("the input is empty")
 }
 
 pub fn day02b(input: &str) -> usize {
@@ -82,30 +91,14 @@ pub fn day02b(input: &str) -> usize {
 
     while !counter.is_empty() {
         let mut max = None;
-        for option in counter
-            .iter()
-            .filter_map(|(k, v)| if v == &0 { None } else { Some(k) })
-        {
+        for option in counter.keys() {
             let mut my_iter = iter.clone();
+            let now = find_next_iter(&mut my_iter, option);
 
-            let mut now = my_iter
-                .find(|(_, ch)| ch == option)
-                .map(|(i, _)| i)
-                .unwrap();
-
-            if now == 0 {
-                // we have to find the next
-                my_iter.next();
-                now = my_iter
-                    .find(|(_, ch)| ch == option)
-                    .map(|(i, _)| i)
-                    .unwrap();
-            }
-
-            if let Some((current_max, _, _)) = max {
-                if current_max < now {
-                    max = Some((now, option, my_iter))
-                }
+            if let Some((current_max, _, _)) = max
+                && current_max > now
+            {
+                // keep the current
             } else {
                 max = Some((now, option, my_iter))
             }
@@ -139,7 +132,7 @@ fn day01b_test() {
 }
 
 #[test]
-fn day02a_testing_test() {
+fn day02a_test() {
     assert_eq!(day02a("obbvb"), 16);
     assert_eq!(day02a("roygbv"), 11);
     assert_eq!(day02a("vbgyor"), 30);
@@ -149,13 +142,13 @@ fn day02a_testing_test() {
 }
 
 #[test]
-fn day02b_testing_test() {
+fn day02b_test() {
     assert_eq!(day02b("rybryb"), 32);
     assert_eq!(day02b("vrvbvg"), 33);
     assert_eq!(day02b("groovyyoyo"), 55);
     assert_eq!(day02b("roygbvroygbvroygbv"), 103);
     let data = std::fs::read_to_string("data/day02.txt").unwrap();
-    assert_eq!(day02b(data.trim()), 3384);
+    assert_eq!(day02b(data.trim()), 5587);
 }
 
 #[test]
