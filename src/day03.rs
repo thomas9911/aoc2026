@@ -29,12 +29,12 @@ pub fn day03a(input: &str) -> usize {
     let mut squares = 0;
     for x in 0..=x_max {
         for y in 0..=y_max {
-            if grid.get(&(x, y)).is_some() {
+            if grid.contains(&(x, y)) {
                 let xd = x_max - x;
                 let yd = y_max - y;
                 for d in 1..=xd.min(yd) {
-                    if grid.get(&(x + d, y + d)).is_some() {
-                        if grid.get(&(x + d, y)).is_some() && grid.get(&(x, y + d)).is_some() {
+                    if grid.contains(&(x + d, y + d)) {
+                        if grid.contains(&(x + d, y)) && grid.contains(&(x, y + d)) {
                             squares += 1;
                         }
                     }
@@ -49,9 +49,6 @@ pub fn day03a(input: &str) -> usize {
 pub fn day03b(input: &str) -> usize {
     let (grid, x_max, y_max) = parse(input);
 
-    // for each point find the all the opposites
-    // for each opposite find if the corners are there
-    // if have corners => square, else not
     let mut squares = 0;
     for x in 0..=x_max {
         for y in 0..=y_max {
@@ -68,10 +65,10 @@ pub fn day03b(input: &str) -> usize {
                     if let Some(bottom_right_x) = bottom_right_x
                         && let Some(bottom_left_y) = bottom_left_y
                     {
-                        if grid.get(&(top_left_x, y)).is_some()
-                            && grid.get(&(bottom_right_x, new_y)).is_some()
-                            && grid.get(&(new_x, top_right_y)).is_some()
-                            && grid.get(&(x, bottom_left_y)).is_some()
+                        if grid.contains(&(top_left_x, y))
+                            && grid.contains(&(bottom_right_x, new_y))
+                            && grid.contains(&(new_x, top_right_y))
+                            && grid.contains(&(x, bottom_left_y))
                         {
                             squares += 1;
                         }
