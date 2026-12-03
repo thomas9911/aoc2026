@@ -97,7 +97,6 @@ pub fn day02b(input: &str) -> usize {
     score
 }
 
-
 #[test]
 fn day02a_test() {
     assert_eq!(day02a("obbvb"), 16);
