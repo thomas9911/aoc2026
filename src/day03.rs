@@ -1,7 +1,7 @@
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 
-pub fn parse(input: &str) -> (BTreeSet<(usize, usize)>, usize, usize) {
-    let mut grid = BTreeSet::new();
+pub fn parse(input: &str) -> (HashSet<(usize, usize)>, usize, usize) {
+    let mut grid = HashSet::new();
 
     let input = input.trim();
 
@@ -27,18 +27,15 @@ pub fn day03a(input: &str) -> usize {
     // for each diagonal find if the corners are there
     // if have corners => square, else not
     let mut squares = 0;
-    for x in 0..=x_max {
-        for y in 0..=y_max {
-            if grid.contains(&(x, y)) {
-                let xd = x_max - x;
-                let yd = y_max - y;
-                for d in 1..=xd.min(yd) {
-                    if grid.contains(&(x + d, y + d)) {
-                        if grid.contains(&(x + d, y)) && grid.contains(&(x, y + d)) {
-                            squares += 1;
-                        }
-                    }
-                }
+    for (x, y) in grid.iter() {
+        let xd = x_max - x;
+        let yd = y_max - y;
+        for d in 1..=xd.min(yd) {
+            if grid.contains(&(x + d, y + d))
+                && grid.contains(&(x + d, *y))
+                && grid.contains(&(*x, y + d))
+            {
+                squares += 1;
             }
         }
     }
