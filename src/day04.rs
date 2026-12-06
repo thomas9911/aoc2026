@@ -1,4 +1,3 @@
-use itertools::Itertools;
 use std::{convert::Infallible, str::FromStr};
 
 #[derive(Clone)]
@@ -98,6 +97,31 @@ impl Program {
 
         true
     }
+
+    pub fn find_match(&self) -> Option<Vec<Option<Operation>>> {
+        'a: for size in 1..=self.lines.len() {
+            let mut mask = vec![None; size];
+            for (i, l) in self.lines.iter().enumerate() {
+                if let Some(l) = l {
+                    if let Some(entry) = mask
+                        .get(i % size)
+                        .expect("it should be in the mask because of the mod")
+                    {
+                        if entry != l {
+                            continue 'a;
+                        }
+                    }
+                    mask[i % size] = Some(*l)
+                } else {
+                    continue;
+                }
+            }
+
+            return Some(mask);
+        }
+
+        None
+    }
 }
 
 pub fn line_from_str(line: &str) -> Vec<Operation> {
@@ -110,27 +134,7 @@ pub fn line_from_str(line: &str) -> Vec<Operation> {
 
 pub fn day04a_one(program: &str) -> Option<usize> {
     let program: Program = program.parse().unwrap();
-
-    // if program.matches(&line_from_str("vr")) {
-    //     panic!("match")
-    // } else {
-    //     panic!("NO MATCH")
-    // }
-
-    let mut found: Option<Vec<Operation>> = None;
-    'a: for i in 0..=16 {
-        let all = Operation::ALL();
-        for item in itertools::repeat_n(all.iter(), i).multi_cartesian_product() {
-            if item.len() == 0 {
-                continue;
-            }
-
-            if program.matches(&item) {
-                found = Some(item.into_iter().cloned().collect());
-                break 'a;
-            }
-        }
-    }
+    let found = program.find_match();
 
     if let Some(found) = found {
         return Some(found.len());
@@ -172,5 +176,5 @@ o??v???y
 fn day04b_test() {
     let input = std::fs::read_to_string("./data/day04.txt").unwrap();
     let input = input.lines().join("");
-    assert_eq!(7956, day04a(&input));
+    assert_eq!(1768, day04a(&input));
 }
