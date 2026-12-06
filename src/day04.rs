@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use std::{convert::Infallible, str::FromStr};
 
 #[derive(Clone)]
@@ -35,7 +36,7 @@ enum Operation {
 }
 
 impl Operation {
-    const fn ALL() -> [Operation; 6] {
+    const fn all() -> [Operation; 6] {
         [
             Operation::R,
             Operation::O,
