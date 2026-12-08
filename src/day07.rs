@@ -55,20 +55,23 @@ fn inner<'a>(found: &Line<'a>, lookup: &HashMap<&'a str, &Line<'a>>) -> (i64, i6
             (*x, *y)
         },
         Instruction::From(label, x, y) => {
-            let found = inner(lookup.get(label).unwrap(), lookup);
+            if let Some(found) = lookup.get(label) {
+                let found = inner(found, lookup);
 
-            (found.0+x, found.1+y)
+                (found.0+x, found.1+y)
+            } else {
+                // we need to get the position some way else. Scan for betweens ?
+                panic!("label: {label} not found")
+            }
         },
     }
 }
 
-fn day06a(input: &str) -> String {
+fn day06(input: &str, magic: &str) -> String {
     let mut instructions = Vec::new();
     for line in input.trim().lines() {
         instructions.push(parse_line(line));
     }
-
-    let magic = "SHOVEL";
 
     // dbg!(&instructions);
 
@@ -110,8 +113,10 @@ SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B";
 
-    assert_eq!("10185,13797", day06a(input));
+    assert_eq!("10185,13797", day06(input, "SHOVEL"));
 
     let input = std::fs::read_to_string("./data/day07.txt").unwrap();
-    assert_eq!("11864,12266", day06a(&input));
+    assert_eq!("11864,12266", day06(&input, "SHOVEL"));
+    assert_eq!("11864,12266", day06(&input, "X"));
+
 }
